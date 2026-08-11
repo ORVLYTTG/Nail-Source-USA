@@ -45,3 +45,11 @@ test('workflow deploys only from main after the hard parity gate and never appli
   assert.ok(parityCheck >= 0 && firstDeploy > parityCheck, 'parity check must run before function deployment');
   assert.doesNotMatch(workflow, /supabase\s+(db\s+push|migration\s+(up|repair))/);
 });
+
+test('workflow inspects migrations through the Supavisor session-pooler secret', async () => {
+  const workflow = await readFile('.github/workflows/deploy-supabase.yml', 'utf8');
+  assert.match(workflow, /SUPABASE_DB_URL:\s*\$\{\{ secrets\.SUPABASE_DB_URL \}\}/);
+  assert.match(workflow, /supabase migration list \\\n\s+--db-url "\$SUPABASE_DB_URL" \\\n\s+--output-format json/);
+  assert.doesNotMatch(workflow, /supabase migration list[^\n]*--linked/);
+  assert.match(workflow, /session pooler URL on port 5432/);
+});

@@ -35,6 +35,8 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # Must be the IPv4-compatible Supavisor session pooler URL on port 5432.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PROJECT_REF: snghxaujsaaqrecnkjjh
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +46,9 @@ jobs:
       - name: Verify controlled migration state
         run: |
           supabase link --project-ref "$PROJECT_REF"
-          supabase migration list --linked --output-format json > "$RUNNER_TEMP/supabase-migrations.json"
+          supabase migration list \
+            --db-url "$SUPABASE_DB_URL" \
+            --output-format json > "$RUNNER_TEMP/supabase-migrations.json"
           node scripts/check-migration-parity.mjs "$RUNNER_TEMP/supabase-migrations.json"
       - name: Deploy approved Edge Functions
         run: |
