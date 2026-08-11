@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import db from '../db/mockDb';
-import { Rating, StatusBadge } from '../components/UI';
+import { Rating } from '../components/UI';
 
 export const AdminControlCenter: React.FC = () => {
-  const [bookings, setBookings] = useState(db.getBookings());
-  const [salons, setSalons] = useState(db.getSalons());
+  const [bookings] = useState(db.getBookings());
+  const [salons] = useState(db.getSalons());
   const [reviews, setReviews] = useState(db.getReviews());
 
   const handleModerateReview = (reviewId: string) => {

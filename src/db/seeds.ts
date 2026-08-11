@@ -114,7 +114,7 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
   {
     id: 'port2',
     professionalId: 'p1',
-    imageUrl: 'https://images.unsplash.com/photo-1632345031435-8797b2d58045?w=400',
+    imageUrl: 'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=400',
     title: 'Minimalist French Outline',
     serviceId: 'srv1',
     tags: ['Minimalist', 'French Tip', 'Nude'],

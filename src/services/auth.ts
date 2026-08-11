@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { isLocalDemoMode, supabase } from '../lib/supabase';
 import db from '../db/mockDb';
 import { User } from '../db/types';
 
@@ -14,7 +14,8 @@ export const authService = {
       db.setCurrentUser(userProfile.id);
       return userProfile;
     } catch (err) {
-      // Local fallback during dev/local config setups
+      if (!isLocalDemoMode) throw err;
+      // Local fallback is restricted to an explicitly unconfigured development build.
       console.warn("Supabase auth failed, falling back to local simulation:", err);
       const mockUsers = db.getUsers();
       const match = mockUsers.find(u => u.email === email) || mockUsers[0];
@@ -54,6 +55,7 @@ export const authService = {
 
       return newProfile;
     } catch (err) {
+      if (!isLocalDemoMode) throw err;
       console.warn("Supabase signup failed, simulating locally:", err);
       const id = 'u_' + Date.now();
       const newMock: User = { id, name, email, roles: ['CUSTOMER'] };

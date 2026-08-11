@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import db from '../db/mockDb';
-import { AuthContext } from '../context/AuthContext';
+import { AuthContext } from '../context/auth-context';
 import { AttentionCard } from '../components/Cards';
 import { AttentionItem, Booking } from '../db/types';
 import { StatusBadge } from '../components/UI';
@@ -19,12 +19,10 @@ export const HomeTab: React.FC<{
   // Load and manage dynamic states for tech/owner dashboards
   const [attentionItems, setAttentionItems] = useState<AttentionItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchHomeDetails = async () => {
       try {
-        setLoading(true);
         const [att, bks] = await Promise.all([
           marketplaceService.getAttentionItems(user.id),
           marketplaceService.getBookings(user.id, isTech)
@@ -33,8 +31,6 @@ export const HomeTab: React.FC<{
         setBookings(bks);
       } catch (err) {
         console.error(err);
-      } finally {
-        setLoading(false);
       }
     };
     fetchHomeDetails();

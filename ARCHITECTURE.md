@@ -4,7 +4,13 @@
 
 Nail Source owns business, location, staff, catalog, schedule, reservation, and booking state. The authoritative tables and privileged functions live in the private `booking_api` schema. Browser roles (`anon` and `authenticated`) have no direct schema or table access. Human sessions and service integration accounts remain separate authorization concepts.
 
-The Vite application is still a marketplace prototype with a development-only local-storage fallback. A later API/client sprint will replace browser-owned booking mutations with calls to the private booking boundary.
+The Vite application retains a development-only local-storage fallback only when Supabase is explicitly unconfigured. Configured live availability, hold, booking, and cancellation calls go through `marketplace-booking-api`; failures never become local success.
+
+## Trusted API boundary
+
+`booking-api-health`, `marketplace-booking-api`, `mark-lee-booking-api`, and `outbox-worker` are separate deployable functions. Marketplace requests use a validated Supabase user plus an active business membership and explicit role matrix. Mark & Lee requests use a five-minute asymmetric JWT with issuer, audience, subject, unique `jti`, capability, and business-scope claims. Consumed `jti` values are durable replay records.
+
+`marketplace_resource_mappings` maps prototype/public identifiers to existing authoritative UUIDs. Each mapping is business-scoped and revalidated against its authoritative table. It contains no duplicate booking, pricing, availability, or scheduling truth.
 
 ## Business hierarchy and authorization
 
@@ -60,7 +66,11 @@ Every new mutation claims an idempotency record scoped by service account, busin
 
 Correlation IDs flow through reservations, bookings, idempotency records, append-only audit entries, and transactional outbox events. Audit/outbox payloads contain opaque identifiers and scheduling metadata, not customer PII.
 
-The outbox supports service, pricing, availability, and booking lifecycle event names. Delivery is intentionally deferred to the later integration/API sprint.
+The outbox supports service, pricing, availability, and booking lifecycle event names. The worker claims due rows without duplicate workers, emits a stable event ID, signs minimal PII-free envelopes with a rotating HMAC key ID, records attempts, and uses capped exponential backoff. The receiver URL remains intentionally unset until Mark & Lee is ready.
+
+## Deployment authority
+
+Git is the canonical function source. Pull requests run browser and Edge Function checks. Pushes to protected `master` may deploy through the GitHub `production` environment after checks and a read-only migration-state inspection. The workflow never runs an automatic production `db push`; schema promotion remains reviewed and controlled.
 
 ## Verification
 

@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test:functions": "deno task --config supabase/functions/deno.json test",
+    "check:functions": "deno task --config supabase/functions/deno.json check",
     "preview": "vite preview",
     "test:db": "supabase test db --linked --agent no supabase/tests/booking_core.sql",
     "test:race": "bash scripts/test-booking-race.sh"

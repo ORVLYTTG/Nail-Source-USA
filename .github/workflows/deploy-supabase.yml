@@ -1,0 +1,52 @@
+name: Verify and deploy Nail Source Supabase functions
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run check:functions
+      - run: npm run test:functions
+
+  deploy-production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: snghxaujsaaqrecnkjjh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Verify controlled migration state
+        run: |
+          supabase link --project-ref "$PROJECT_REF"
+          supabase migration list --linked
+      - name: Deploy approved Edge Functions
+        run: |
+          supabase functions deploy booking-api-health --project-ref "$PROJECT_REF"
+          supabase functions deploy marketplace-booking-api --project-ref "$PROJECT_REF"
+          supabase functions deploy mark-lee-booking-api --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy outbox-worker --project-ref "$PROJECT_REF" --no-verify-jwt

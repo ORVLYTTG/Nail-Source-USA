@@ -1,6 +1,6 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import db from '../db/mockDb';
-import { AuthContext } from '../context/AuthContext';
+import { AuthContext } from '../context/auth-context';
 import { BottomSheet } from '../components/BottomSheet';
 import { PrimaryButton, SecondaryButton } from '../components/UI';
 import { Service, Booking } from '../db/types';
@@ -37,17 +37,52 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
   const [selectedService, setSelectedService] = useState<Service | null>(
     services.find(s => s.id === initialServiceId) || services[0]
   );
-  const [selectedDate, setSelectedDate] = useState('2026-08-09');
+  const minimumDate = new Date();
+  minimumDate.setDate(minimumDate.getDate() + 1);
+  const minimumDateValue = [
+    minimumDate.getFullYear(),
+    String(minimumDate.getMonth() + 1).padStart(2, '0'),
+    String(minimumDate.getDate()).padStart(2, '0')
+  ].join('-');
+  const [selectedDate, setSelectedDate] = useState(minimumDateValue);
   const [selectedTime, setSelectedTime] = useState('11:00');
   const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [timeSlots, setTimeSlots] = useState<string[]>([]);
+  const [loadingAvailability, setLoadingAvailability] = useState(false);
 
-  const timeSlots = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+  useEffect(() => {
+    let active = true;
+    const loadAvailability = async () => {
+      if (!selectedService) return;
+      setLoadingAvailability(true);
+      setErrorMessage(null);
+      try {
+        const slots = await marketplaceService.getAvailability(defaultTech.id, selectedService.id, selectedDate);
+        if (!active) return;
+        setTimeSlots(slots);
+        setSelectedTime(current => slots.includes(current) ? current : (slots[0] || ''));
+      } catch (err) {
+        if (!active) return;
+        setTimeSlots([]);
+        setSelectedTime('');
+        setErrorMessage(err instanceof Error ? err.message : 'Availability could not be loaded.');
+      } finally {
+        if (active) setLoadingAvailability(false);
+      }
+    };
+    loadAvailability();
+    return () => { active = false; };
+  }, [defaultTech.id, selectedDate, selectedService]);
 
   const handleBookingConfirm = async () => {
-    if (!selectedService) return;
+    if (!selectedService || !selectedTime) return;
 
     // Create booking through rules
     try {
+      setSubmitting(true);
+      setErrorMessage(null);
       const booking = await marketplaceService.createBooking({
         customerId: user.id,
         customerName: user.name,
@@ -67,12 +102,14 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
         bookingSource: 'MARKETPLACE_ACQUIRED_BOOKING'
       });
       onSuccess(booking);
+      setStep(0);
+      onClose();
     } catch (err) {
       console.error(err);
+      setErrorMessage(err instanceof Error ? err.message : 'Booking could not be created. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
-
-    setStep(0);
-    onClose();
   };
 
   return (
@@ -110,6 +147,7 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
             <input
               type="date"
               value={selectedDate}
+              min={minimumDateValue}
               onChange={(e) => setSelectedDate(e.target.value)}
               className="w-full bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-1 focus:ring-rose-500"
             />
@@ -132,6 +170,10 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
                 </button>
               ))}
             </div>
+            {loadingAvailability && <p className="mt-2 text-xs text-zinc-500">Checking availability…</p>}
+            {!loadingAvailability && timeSlots.length === 0 && (
+              <p className="mt-2 text-xs text-zinc-500">No verified times are available for this date.</p>
+            )}
           </div>
 
           <div>
@@ -146,7 +188,7 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
 
           <div className="flex gap-2">
             <SecondaryButton label="Back" onClick={() => setStep(0)} />
-            <PrimaryButton label="Review Details &rarr;" onClick={() => setStep(2)} />
+            <PrimaryButton label="Review Details &rarr;" onClick={() => setStep(2)} disabled={!selectedTime || loadingAvailability} />
           </div>
         </div>
       )}
@@ -186,8 +228,9 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
 
           <div className="flex gap-2">
             <SecondaryButton label="Back" onClick={() => setStep(1)} />
-            <PrimaryButton label="Confirm Booking Request" onClick={handleBookingConfirm} />
+            <PrimaryButton label={submitting ? 'Submitting…' : 'Confirm Booking Request'} onClick={handleBookingConfirm} disabled={submitting} />
           </div>
+          {errorMessage && <p role="alert" className="text-xs text-red-400">{errorMessage}</p>}
         </div>
       )}
     </BottomSheet>

@@ -2,29 +2,19 @@ import React, { useState, useEffect } from 'react';
 import db from '../db/mockDb';
 import { User } from '../db/types';
 import { authService } from '../services/auth';
-import { supabase } from '../lib/supabase';
-
-interface AuthContextType {
-  user: User;
-  switchUser: (userId: string) => void;
-  updateUserPassport: (passport: NonNullable<User['nailPassport']>) => void;
-  loading: boolean;
-  signOut: () => Promise<void>;
-}
-
-export const AuthContext = React.createContext<AuthContextType>({
-  user: db.getCurrentUser(),
-  switchUser: () => {},
-  updateUserPassport: () => {},
-  loading: false,
-  signOut: async () => {}
-});
+import { isLocalDemoMode, supabase } from '../lib/supabase';
+import { AuthContext } from './auth-context';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User>(db.getCurrentUser());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isLocalDemoMode) {
+      setLoading(false);
+      return;
+    }
+
     // 1. Session check to restore real active user session
     const getSession = async () => {
       try {
@@ -33,7 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const profile = await authService.getUserProfile(session.user.id);
           setUser(profile);
         }
-      } catch (err) {
+      } catch {
         console.warn("No active Supabase session, using mock sandbox user.");
       } finally {
         setLoading(false);
@@ -47,7 +37,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           const profile = await authService.getUserProfile(session.user.id);
           setUser(profile);
-        } catch (_) {}
+        } catch (error) {
+          console.warn('Unable to load the authenticated user profile.', error);
+        }
       }
     });
 
@@ -78,8 +70,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       db.recordEvent('nail_passport_updated');
     }
 
-    // Attempt Supabase writes
-    await supabase.from('profiles').update({ nail_passport: passport }).eq('id', user.id);
+    if (!isLocalDemoMode) {
+      const { error } = await supabase.from('profiles').update({ nail_passport: passport }).eq('id', user.id);
+      if (error) throw error;
+    }
   };
 
   const signOut = async () => {

@@ -108,6 +108,18 @@ select ok(not (booking_api.create_hold(
   :'start_at'::timestamptz + interval '30 minutes', 'hold-vs-booking', 'corr-vs-booking', 300
 ) ->> 'ok')::boolean, 'booking rejects an overlapping hold');
 
+select booking_api.reschedule_booking(
+  :'account_id', :'business_id', (:'booking_one'::jsonb ->> 'booking_id')::uuid,
+  :'location_id', :'staff_id', :'start_at'::timestamptz + interval '2 hours',
+  'reschedule-1', 'corr-reschedule-1'
+) as rescheduled_booking \gset
+select ok((:'rescheduled_booking'::jsonb ->> 'ok')::boolean, 'booking rescheduling succeeds');
+select is(
+  (select starts_at from booking_api.bookings where id = (:'booking_one'::jsonb ->> 'booking_id')::uuid),
+  :'start_at'::timestamptz + interval '2 hours',
+  'reschedule moves the authoritative booking range'
+);
+
 select ok((booking_api.cancel_booking(
   :'account_id', :'business_id', (:'booking_one'::jsonb ->> 'booking_id')::uuid,
   'cancel-1', 'corr-cancel-1'

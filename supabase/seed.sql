@@ -1,0 +1,5 @@
+-- Application demo data lives in src/db/seeds.ts and localStorage.
+--
+-- The authoritative booking_api test fixtures are transaction-scoped under
+-- supabase/tests, so the local database intentionally has no persistent seed rows.
+-- This file exists because db.seed is enabled in supabase/config.toml.

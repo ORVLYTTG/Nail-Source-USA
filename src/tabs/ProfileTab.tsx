@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import db from '../db/mockDb';
-import { AuthContext } from '../context/AuthContext';
-import { PrimaryButton, SecondaryButton } from '../components/UI';
+import { AuthContext } from '../context/auth-context';
+import { PrimaryButton } from '../components/UI';
 
 export const ProfileTab: React.FC = () => {
   const { user, switchUser, updateUserPassport } = useContext(AuthContext);
@@ -9,14 +9,19 @@ export const ProfileTab: React.FC = () => {
   const [length, setLength] = useState(user.nailPassport?.preferredLength || 'Medium');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const handleSavePassport = () => {
-    updateUserPassport({
-      preferredShape: shape,
-      preferredLength: length,
-      favoriteColors: ['Nude', 'Emerald Green', 'Glazed Donut'],
-      favoriteStyles: ['Chrome', 'Minimalist French']
-    });
-    setSuccessMsg('Nail Passport Saved!');
+  const handleSavePassport = async () => {
+    try {
+      await updateUserPassport({
+        preferredShape: shape,
+        preferredLength: length,
+        favoriteColors: ['Nude', 'Emerald Green', 'Glazed Donut'],
+        favoriteStyles: ['Chrome', 'Minimalist French']
+      });
+      setSuccessMsg('Nail Passport Saved!');
+    } catch (error) {
+      console.error(error);
+      setSuccessMsg('Nail Passport could not be saved.');
+    }
     setTimeout(() => setSuccessMsg(''), 3000);
   };
 

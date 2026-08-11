@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
-import db from './db/mockDb';
-import { AuthContext, AuthProvider } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { AuthContext } from './context/auth-context';
 import { HomeTab } from './tabs/HomeTab';
 import { ExploreTab } from './tabs/ExploreTab';
 import { BookingsTab } from './tabs/BookingsTab';
@@ -34,7 +34,7 @@ const MainLayout: React.FC = () => {
   };
 
   const handleBookingSuccess = (booking: Booking) => {
-    triggerToast(`🎉 Booking confirmed with ${booking.professionalName}! Total: $${booking.total.toFixed(2)}`);
+    triggerToast(`🎉 Booking request submitted to ${booking.professionalName}. Total: $${booking.total.toFixed(2)}`);
   };
 
   const handleExploreAction = (action: 'BOOK' | 'NEAR_ME' | 'AVAILABLE_TODAY') => {

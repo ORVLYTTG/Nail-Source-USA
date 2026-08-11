@@ -1,6 +1,5 @@
-import React, { useContext, useState, useEffect } from 'react';
-import db from '../db/mockDb';
-import { AuthContext } from '../context/AuthContext';
+import React, { useCallback, useContext, useState, useEffect } from 'react';
+import { AuthContext } from '../context/auth-context';
 import { BookingCard } from '../components/Cards';
 import { marketplaceService } from '../services/marketplace';
 import { Booking } from '../db/types';
@@ -9,35 +8,39 @@ export const BookingsTab: React.FC = () => {
   const { user } = useContext(AuthContext);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const fetchBookings = async () => {
+  const fetchBookings = useCallback(async () => {
     try {
       setLoading(true);
       const data = await marketplaceService.getBookings(user.id, false);
       setBookings(data);
     } catch (err) {
       console.error(err);
+      setErrorMessage(err instanceof Error ? err.message : 'Bookings could not be loaded.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.id]);
 
   useEffect(() => {
     fetchBookings();
-  }, [user.id]);
+  }, [fetchBookings]);
 
-  const handleCancelBooking = (bookingId: string) => {
-    const updated = bookings.map(b =>
-      b.id === bookingId ? { ...b, bookingStatus: 'CANCELLED' as const } : b
-    );
-    db.saveBookings(updated);
-    setBookings(updated);
-    db.recordEvent('booking_cancelled', { bookingId });
+  const handleCancelBooking = async (bookingId: string) => {
+    try {
+      setErrorMessage(null);
+      await marketplaceService.cancelBooking(bookingId);
+      setBookings(current => current.map(booking =>
+        booking.id === bookingId ? { ...booking, bookingStatus: 'CANCELLED' as const } : booking
+      ));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Booking could not be cancelled.');
+    }
   };
 
   const handleGetDirections = (address: string) => {
     alert(`Directions requested for:\n${address}`);
-    db.recordEvent('directions_requested', { address });
   };
 
   const customerBookings = bookings.filter(b => b.customerId === user.id);
@@ -45,6 +48,7 @@ export const BookingsTab: React.FC = () => {
   return (
     <div className="flex flex-col h-full bg-zinc-950 px-4 pt-4">
       <h1 className="text-xl font-bold tracking-tight text-zinc-100 mb-4">Your Bookings</h1>
+      {errorMessage && <p role="alert" className="mb-3 text-xs text-red-400">{errorMessage}</p>}
 
       {loading ? (
         <div className="flex flex-col gap-4 animate-pulse">

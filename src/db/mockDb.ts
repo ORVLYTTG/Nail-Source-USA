@@ -102,6 +102,16 @@ class MockDatabase {
     localStorage.setItem('bookings', JSON.stringify(bookings));
   }
 
+  updateBooking(bookingId: string, changes: Partial<Booking>): Booking | null {
+    const bookings = this.getBookings();
+    const index = bookings.findIndex(booking => booking.id === bookingId);
+    if (index === -1) return null;
+
+    bookings[index] = { ...bookings[index], ...changes };
+    this.saveBookings(bookings);
+    return bookings[index];
+  }
+
   getAttention(): AttentionItem[] {
     return JSON.parse(localStorage.getItem('attention') || '[]');
   }
@@ -168,7 +178,6 @@ class MockDatabase {
 
     // If it's a booking requiring confirmation, add attention item for the target host
     if (newBooking.bookingStatus === 'PENDING') {
-      const targetTech = this.getProfiles().find(p => p.id === newBooking.professionalId);
       const attentionItems = this.getAttention();
       attentionItems.push({
         id: 'att_' + Date.now(),
