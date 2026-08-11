@@ -64,4 +64,4 @@ Review the linked project before running them. The race script creates and clean
 
 ## GitHub to Supabase
 
-A push alone does not synchronize Supabase. The deployment workflow runs checks on pull requests and deploys approved functions only from `master` through the protected `production` environment. Configure GitHub secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. Runtime API/assertion/webhook secrets remain Supabase Edge Function secrets and are not copied into browser or repository configuration.
+A push alone does not synchronize Supabase. The deployment workflow runs checks on pull requests and deploys approved functions only from `main` through the protected `production` environment. A hard migration-parity gate blocks function deployment whenever local and remote migration versions differ; it never applies migrations. Configure GitHub secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. Runtime API/assertion/webhook secrets remain Supabase Edge Function secrets and are not copied into browser or repository configuration.

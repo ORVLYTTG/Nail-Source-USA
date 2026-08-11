@@ -3,7 +3,7 @@ name: Verify and deploy Nail Source Supabase functions
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [main]
 
 permissions:
   contents: read
@@ -25,9 +25,10 @@ jobs:
       - run: npm run build
       - run: npm run check:functions
       - run: npm run test:functions
+      - run: npm run test:deployment-gate
 
   deploy-production:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     environment: production
@@ -43,7 +44,8 @@ jobs:
       - name: Verify controlled migration state
         run: |
           supabase link --project-ref "$PROJECT_REF"
-          supabase migration list --linked
+          supabase migration list --linked --output-format json > "$RUNNER_TEMP/supabase-migrations.json"
+          node scripts/check-migration-parity.mjs "$RUNNER_TEMP/supabase-migrations.json"
       - name: Deploy approved Edge Functions
         run: |
           supabase functions deploy booking-api-health --project-ref "$PROJECT_REF"

@@ -70,7 +70,7 @@ The outbox supports service, pricing, availability, and booking lifecycle event 
 
 ## Deployment authority
 
-Git is the canonical function source. Pull requests run browser and Edge Function checks. Pushes to protected `master` may deploy through the GitHub `production` environment after checks and a read-only migration-state inspection. The workflow never runs an automatic production `db push`; schema promotion remains reviewed and controlled.
+Git is the canonical function source. Pull requests run browser and Edge Function checks. Pushes to protected `main` may deploy through the GitHub `production` environment after checks and an exact local/remote migration-version parity gate. The workflow never runs an automatic production `db push`; schema promotion remains reviewed and controlled.
 
 ## Verification
 

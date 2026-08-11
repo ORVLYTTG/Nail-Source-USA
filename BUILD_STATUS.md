@@ -28,7 +28,7 @@ Updated August 11, 2026.
 - Short-lived asymmetric Mark & Lee JWTs with durable `jti` replay protection and documented key rotation.
 - Outbox worker source with minimal signed webhook envelopes, delivery attempts, dedupe IDs, and retry/backoff.
 - Configured frontend live availability/hold/create/cancel path with no configured-mode local success fallback.
-- Protected-`master` GitHub Actions workflow for checks, migration-state inspection, and approved function deployment.
+- Protected-`main` GitHub Actions workflow with an exact migration-parity gate and approved function deployment.
 
 ## Remaining production work
 
