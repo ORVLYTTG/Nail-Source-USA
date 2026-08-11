@@ -132,6 +132,28 @@ class MockDatabase {
     localStorage.setItem('reviews', JSON.stringify(reviews));
   }
 
+  createReview(input: Pick<Review, 'bookingId' | 'customerId' | 'customerName' | 'rating' | 'shopRating' | 'text'>): Review {
+    const booking = this.getBookings().find(candidate => candidate.id === input.bookingId);
+    if (!booking || booking.customerId !== input.customerId) throw new Error('This booking does not belong to you.');
+    if (booking.bookingStatus !== 'COMPLETED') throw new Error('Reviews are available after the appointment is completed.');
+    if (this.getReviews().some(review => review.bookingId === input.bookingId)) throw new Error('This appointment was already reviewed.');
+    if (![input.rating, input.shopRating].every(value => Number.isInteger(value) && value >= 1 && value <= 5)) {
+      throw new Error('Ratings must be between 1 and 5.');
+    }
+    const review: Review = {
+      ...input,
+      id: `rev_${Date.now()}`,
+      professionalRating: input.rating,
+      salonRating: input.shopRating,
+      photos: [],
+      createdTimestamp: new Date().toISOString(),
+      verified: true
+    };
+    this.saveReviews([...this.getReviews(), review]);
+    this.recordEvent('review_submitted', { bookingId: input.bookingId });
+    return review;
+  }
+
   // Business claiming simulation
   claimBusiness(salonId: string, userId: string): boolean {
     const salons = this.getSalons();

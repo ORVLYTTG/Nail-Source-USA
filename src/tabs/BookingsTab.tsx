@@ -3,18 +3,23 @@ import { AuthContext } from '../context/auth-context';
 import { BookingCard } from '../components/Cards';
 import { marketplaceService } from '../services/marketplace';
 import { Booking } from '../db/types';
+import { ReviewFlow } from '../components/ReviewFlow';
+import { reviewService } from '../services/reviews';
 
 export const BookingsTab: React.FC = () => {
   const { user } = useContext(AuthContext);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reviewedBookingIds, setReviewedBookingIds] = useState<Set<string>>(new Set());
+  const [reviewing, setReviewing] = useState<Booking | null>(null);
 
   const fetchBookings = useCallback(async () => {
     try {
       setLoading(true);
       const data = await marketplaceService.getBookings(user.id, false);
       setBookings(data);
+      setReviewedBookingIds(new Set(await reviewService.reviewedBookingRefs(user.id)));
     } catch (err) {
       console.error(err);
       setErrorMessage(err instanceof Error ? err.message : 'Bookings could not be loaded.');
@@ -43,6 +48,20 @@ export const BookingsTab: React.FC = () => {
     alert(`Directions requested for:\n${address}`);
   };
 
+  const handleSubmitReview = async (experienceRating: number, shopRating: number, comment: string) => {
+    if (!reviewing) return;
+    await reviewService.submit({
+      bookingId: reviewing.id,
+      customerId: user.id,
+      customerName: user.name,
+      experienceRating,
+      shopRating,
+      comment
+    });
+    setReviewedBookingIds(current => new Set(current).add(reviewing.id));
+    setReviewing(null);
+  };
+
   const customerBookings = bookings.filter(b => b.customerId === user.id);
 
   return (
@@ -69,9 +88,14 @@ export const BookingsTab: React.FC = () => {
               booking={booking}
               onCancel={() => handleCancelBooking(booking.id)}
               onDirections={() => handleGetDirections('Downtown Boston, MA')}
+              onReview={() => setReviewing(booking)}
+              reviewed={reviewedBookingIds.has(booking.id)}
             />
           ))}
         </div>
+      )}
+      {reviewing && (
+        <ReviewFlow booking={reviewing} onClose={() => setReviewing(null)} onSubmit={handleSubmitReview} />
       )}
     </div>
   );

@@ -116,6 +116,7 @@ export interface Review {
   customerId: string;
   customerName: string;
   rating: number;
+  shopRating: number;
   professionalRating?: number;
   salonRating?: number;
   text: string;

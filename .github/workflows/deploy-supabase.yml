@@ -50,5 +50,6 @@ jobs:
         run: |
           supabase functions deploy booking-api-health --project-ref "$PROJECT_REF"
           supabase functions deploy marketplace-booking-api --project-ref "$PROJECT_REF"
+          supabase functions deploy customer-reviews-api --project-ref "$PROJECT_REF"
           supabase functions deploy mark-lee-booking-api --project-ref "$PROJECT_REF" --no-verify-jwt
           supabase functions deploy outbox-worker --project-ref "$PROJECT_REF" --no-verify-jwt

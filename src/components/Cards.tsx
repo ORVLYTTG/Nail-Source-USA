@@ -102,7 +102,7 @@ export const AttentionCard: React.FC<{ item: AttentionItem; onAction: () => void
 );
 
 // Customer booking receipt card
-export const BookingCard: React.FC<{ booking: Booking; onCancel?: () => void; onDirections?: () => void }> = ({ booking, onCancel, onDirections }) => (
+export const BookingCard: React.FC<{ booking: Booking; onCancel?: () => void; onDirections?: () => void; onReview?: () => void; reviewed?: boolean }> = ({ booking, onCancel, onDirections, onReview, reviewed }) => (
   <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-4 flex flex-col gap-3">
     <div className="flex justify-between items-start">
       <div>
@@ -130,6 +130,14 @@ export const BookingCard: React.FC<{ booking: Booking; onCancel?: () => void; on
       {booking.bookingStatus === 'PENDING' && onCancel && (
         <button onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-rose-500/20 text-rose-400 hover:bg-rose-500/5 font-semibold transition">
           Cancel Request
+        </button>
+      )}
+      {booking.bookingStatus === 'COMPLETED' && reviewed && (
+        <span className="px-3 py-1.5 text-zinc-500">Review submitted</span>
+      )}
+      {booking.bookingStatus === 'COMPLETED' && !reviewed && onReview && (
+        <button onClick={onReview} className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition">
+          Rate your visit
         </button>
       )}
     </div>

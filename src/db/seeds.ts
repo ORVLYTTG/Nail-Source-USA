@@ -190,7 +190,7 @@ export const INITIAL_BOOKINGS: Booking[] = [
     serviceFee: 5.00,
     total: 87.50,
     paymentStatus: 'DEPOSIT_PAID',
-    bookingStatus: 'CONFIRMED',
+    bookingStatus: 'COMPLETED',
     notes: 'Please add minimal chrome highlight if time permits.',
     bookingSource: 'MARKETPLACE_ACQUIRED_BOOKING',
     createdTimestamp: '2026-08-08T10:00:00Z'
@@ -216,6 +216,28 @@ export const INITIAL_BOOKINGS: Booking[] = [
     bookingStatus: 'PENDING',
     bookingSource: 'DIRECT_PROFESSIONAL_BOOKING',
     createdTimestamp: '2026-08-08T11:30:00Z'
+  },
+  {
+    id: 'b3',
+    customerId: 'u1',
+    customerName: 'Sarah Miller',
+    professionalId: 'p2',
+    professionalName: 'Elena Rostova',
+    salonId: 's1',
+    serviceId: 'srv5',
+    serviceName: 'Luxury Spa Pedicure',
+    date: '2026-08-04',
+    startTime: '14:30',
+    durationMinutes: 60,
+    price: 90,
+    deposit: 20,
+    bookingFee: 2.50,
+    serviceFee: 9,
+    total: 92.50,
+    paymentStatus: 'PAID',
+    bookingStatus: 'COMPLETED',
+    bookingSource: 'MARKETPLACE_ACQUIRED_BOOKING',
+    createdTimestamp: '2026-08-03T11:30:00Z'
   }
 ];
 
@@ -256,6 +278,7 @@ export const INITIAL_REVIEWS: Review[] = [
     customerId: 'u1',
     customerName: 'Sarah Miller',
     rating: 5,
+    shopRating: 5,
     professionalRating: 5,
     text: 'Jasmine is the absolute best! My extensions last 5+ weeks without lifting. Dynamic shapes and colors!',
     photos: ['https://images.unsplash.com/photo-1604654894610-df63bc536371?w=100'],
