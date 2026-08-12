@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = booking_api, extensions, public;
 
-select plan(15);
+select plan(16);
 
 insert into booking_api.businesses (slug, name, timezone)
 values ('booking-core-test', 'Booking Core Test', 'UTC')
@@ -25,6 +25,23 @@ values (:'business_id', :'staff_id', :'location_id');
 insert into booking_api.services (business_id, external_ref, name, duration_minutes, price_cents)
 values (:'business_id', 'test-service', 'Test Service', 60, 5000)
 returning id as service_id \gset
+
+insert into booking_api.service_prices (
+  business_id, service_id, location_id, price_cents, currency,
+  effective_range
+) values (
+  :'business_id', :'service_id', :'location_id', 4500, 'USD',
+  tstzrange(now() - interval '1 day', null, '[)')
+);
+
+select is(
+  (select row(p.price_cents, p.currency)::text
+     from booking_api.service_price(
+       :'business_id', :'location_id', null, :'service_id', now()
+     ) p),
+  row(4500, 'USD'::text)::text,
+  'location pricing resolves effective integer cents and currency'
+);
 
 insert into booking_api.staff_services (business_id, staff_id, service_id, location_id)
 values (:'business_id', :'staff_id', :'service_id', :'location_id');
