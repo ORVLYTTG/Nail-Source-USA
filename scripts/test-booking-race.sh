@@ -7,16 +7,16 @@ cd "$repo_root"
 export SUPABASE_TELEMETRY_DISABLED=true
 
 cleanup() {
-  supabase test db --linked --agent no supabase/tests/race_cleanup.sql >/dev/null 2>&1 || true
+  supabase test db --local --agent no supabase/tests/race_cleanup.sql >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-supabase test db --linked --agent no supabase/tests/race_setup.sql
+supabase test db --local --agent no supabase/tests/race_setup.sql
 
 set +e
-supabase test db --linked --agent no supabase/tests/race_client_a.sql > /tmp/nail-source-race-a.log 2>&1 &
+supabase test db --local --agent no supabase/tests/race_client_a.sql > /tmp/nail-source-race-a.log 2>&1 &
 pid_a=$!
-supabase test db --linked --agent no supabase/tests/race_client_b.sql > /tmp/nail-source-race-b.log 2>&1 &
+supabase test db --local --agent no supabase/tests/race_client_b.sql > /tmp/nail-source-race-b.log 2>&1 &
 pid_b=$!
 wait "$pid_a"
 status_a=$?

@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = booking_api, extensions, public;
 
-select plan(16);
+select plan(18);
 
 insert into booking_api.businesses (slug, name, timezone)
 values ('booking-core-test', 'Booking Core Test', 'UTC')

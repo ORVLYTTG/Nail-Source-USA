@@ -8,7 +8,7 @@ import {
   parseBookingRequest,
   successResponse,
 } from "./http.ts";
-import type { BookingDatabase, BookingOperation, UserAuthenticator } from "./types.ts";
+import type { BookingDatabase, BookingOperation, ServiceAssertion, UserAuthenticator } from "./types.ts";
 import { verifyServiceAssertion } from "./auth.ts";
 
 function operationResponse(operation: BookingOperation, data: unknown, correlation: string): Response {
@@ -54,7 +54,10 @@ export function marketplaceHandler(db: BookingDatabase, auth: UserAuthenticator)
   };
 }
 
-export function serviceHandler(db: BookingDatabase) {
+export function serviceHandler(
+  db: BookingDatabase,
+  authenticate: (request: Request) => Promise<ServiceAssertion> = verifyServiceAssertion,
+) {
   return async (request: Request): Promise<Response> => {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
     let correlation: string = crypto.randomUUID();
@@ -72,7 +75,7 @@ export function serviceHandler(db: BookingDatabase) {
           { allow: "POST, OPTIONS" },
         );
       }
-      const assertion = await verifyServiceAssertion(request);
+      const assertion = await authenticate(request);
       const parsed = parseBookingRequest(await request.json(), request.headers, correlation);
       const capability = capabilityFor(parsed.operation);
       if (!assertion.capabilities.includes(capability)) {

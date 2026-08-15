@@ -1,12 +1,19 @@
 # Nail Source trusted booking API
 
-Git is the canonical source for four Edge Functions:
+Git is the canonical source for the booking Edge Functions:
 
 - `booking-api-health`: authenticated, read-only version response. Remote v1 was bootstrapped before this repository
   source was added.
 - `marketplace-booking-api`: Supabase user JWT plus active business membership and an explicit role matrix.
 - `mark-lee-booking-api`: short-lived asymmetric service JWTs; never accepts human JWTs or caller-selected account IDs.
 - `outbox-worker`: authenticated internal worker that signs minimal Mark & Lee webhook events.
+
+Kim's booking adapter uses the same frozen v1 booking contract and authoritative
+database implementation:
+
+- `kims-booking-api`: short-lived asymmetric service JWTs scoped to
+  `kim-nails-stonecrest`; it uses Kim-specific issuer, audience, and public JWKS
+  settings while preserving the shared replay and capability checks.
 
 All database access uses the server-only `SUPABASE_DB_URL`. `booking_api` remains private and absent from the Data API.
 
@@ -84,6 +91,9 @@ Do not configure `MARK_LEE_WEBHOOK_URL` until the receiving endpoint is ready.
 - `MARK_LEE_ASSERTION_ISSUER`
 - `MARK_LEE_ASSERTION_AUDIENCE`
 - `MARK_LEE_ASSERTION_JWKS` (public keys only)
+- `KIMS_ASSERTION_ISSUER`
+- `KIMS_ASSERTION_AUDIENCE`
+- `KIMS_ASSERTION_JWKS` (public keys only)
 - `OUTBOX_WORKER_TOKEN`
 - `MARK_LEE_WEBHOOK_URL` (deferred)
 - `MARK_LEE_WEBHOOK_KEYS`
@@ -101,6 +111,7 @@ npm run test:functions
 supabase functions deploy booking-api-health --project-ref snghxaujsaaqrecnkjjh
 supabase functions deploy marketplace-booking-api --project-ref snghxaujsaaqrecnkjjh
 supabase functions deploy mark-lee-booking-api --project-ref snghxaujsaaqrecnkjjh --no-verify-jwt
+supabase functions deploy kims-booking-api --project-ref snghxaujsaaqrecnkjjh --no-verify-jwt
 supabase functions deploy outbox-worker --project-ref snghxaujsaaqrecnkjjh --no-verify-jwt
 ```
 
