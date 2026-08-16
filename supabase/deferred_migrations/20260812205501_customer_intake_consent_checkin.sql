@@ -1,0 +1,3 @@
+-- Intentionally deferred. This zero-SQL placeholder was moved out of the
+-- executable migration directory for the Kim's Nails booking-readiness slice.
+-- Customer intake, consent, and check-in remain separate pending work.

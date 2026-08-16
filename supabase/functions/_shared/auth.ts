@@ -37,11 +37,22 @@ function bearer(request: Request): string {
   return header.slice(7);
 }
 
-export async function verifyServiceAssertion(request: Request, now = new Date()): Promise<ServiceAssertion> {
-  const issuer = Deno.env.get("MARK_LEE_ASSERTION_ISSUER");
-  const audience = Deno.env.get("MARK_LEE_ASSERTION_AUDIENCE");
-  const rawJwks = Deno.env.get("MARK_LEE_ASSERTION_JWKS");
-  if (!issuer || !audience || !rawJwks) throw new Error("Mark & Lee assertion verifier is not configured");
+type AssertionEnvironment = { issuer: string; audience: string; jwks: string; label: string };
+
+export async function verifyServiceAssertion(
+  request: Request,
+  now = new Date(),
+  environment: AssertionEnvironment = {
+    issuer: "MARK_LEE_ASSERTION_ISSUER",
+    audience: "MARK_LEE_ASSERTION_AUDIENCE",
+    jwks: "MARK_LEE_ASSERTION_JWKS",
+    label: "Mark & Lee",
+  },
+): Promise<ServiceAssertion> {
+  const issuer = Deno.env.get(environment.issuer);
+  const audience = Deno.env.get(environment.audience);
+  const rawJwks = Deno.env.get(environment.jwks);
+  if (!issuer || !audience || !rawJwks) throw new Error(`${environment.label} assertion verifier is not configured`);
   try {
     const jwks = createLocalJWKSet(JSON.parse(rawJwks));
     const { payload } = await jwtVerify(bearer(request), jwks, {

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { compareMigrationVersions, remoteMigrationVersions } from './check-migration-parity.mjs';
+import {
+  assertDeferredMigrationsAreNonExecutable,
+  compareMigrationVersions,
+  deferredMigrationVersions,
+  remoteMigrationVersions,
+} from './check-migration-parity.mjs';
 
 test('matching migration histories pass', () => {
   assert.deepEqual(compareMigrationVersions(['20260810000000', '20260811000000'], ['20260810000000', '20260811000000']), {
@@ -22,6 +27,29 @@ test('a remote migration missing locally blocks deployment', () => {
     localOnly: [],
     remoteOnly: ['20260811000000'],
   });
+});
+
+test('an executable migration cannot be hidden by the deferred registry', () => {
+  assert.throws(
+    () => assertDeferredMigrationsAreNonExecutable(
+      ['20260810000000', '20260811000000'],
+      ['20260811000000'],
+    ),
+    /must remain outside supabase\/migrations: 20260811000000/,
+  );
+  assert.deepEqual(compareMigrationVersions(['20260810000000', '20260811000000'], ['20260810000000']), {
+    localOnly: ['20260811000000'],
+    remoteOnly: [],
+  });
+});
+
+test('the deferred migration registry names the separate customer-intake work', async () => {
+  assert.deepEqual(await deferredMigrationVersions(), ['20260812205501']);
+  const placeholder = await readFile(
+    'supabase/deferred_migrations/20260812205501_customer_intake_consent_checkin.sql',
+    'utf8',
+  );
+  assert.match(placeholder, /Intentionally deferred/);
 });
 
 test('linked JSON extracts only applied remote versions', () => {
