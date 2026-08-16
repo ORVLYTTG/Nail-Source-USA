@@ -111,6 +111,7 @@ export function database(sql: Sql): BookingDatabase {
       const rows = await sql<Row[]>`select a.id account_id, a.capabilities, m.role
         from booking_api.business_memberships m
         join booking_api.integration_accounts a on a.business_id = m.business_id
+        join booking_api.businesses b on b.id = m.business_id and b.active and b.booking_enabled
         where m.user_id = ${userId}::uuid and m.business_id = ${businessId}::uuid and m.status = 'active'
           and a.id = ${accountId}::uuid and a.active and ${capability} = any(a.capabilities) limit 1`;
       if (!rows[0]) return null;
@@ -137,8 +138,9 @@ export function database(sql: Sql): BookingDatabase {
       const mapping = await publicBusiness(sql, businessRef);
       if (!mapping) return null;
       const businessId = mapping.businessId;
-      const rows = await sql<Row[]>`select id account_id, capabilities from booking_api.integration_accounts
-        where client_id = ${assertion.subject} and business_id = ${businessId}::uuid and active
+      const rows = await sql<Row[]>`select a.id account_id, a.capabilities from booking_api.integration_accounts a
+        join booking_api.businesses b on b.id=a.business_id and b.active and b.booking_enabled
+        where a.client_id = ${assertion.subject} and a.business_id = ${businessId}::uuid and a.active
           and ${capability} = any(capabilities) limit 1`;
       if (!rows[0]) return null;
       return {
