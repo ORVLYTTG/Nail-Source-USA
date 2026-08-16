@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test:onboarding": "node --experimental-strip-types --test tests/onboarding.test.ts",
     "test:functions": "deno task --config supabase/functions/deno.json test",
     "check:functions": "deno task --config supabase/functions/deno.json check",
     "test:deployment-gate": "node --test scripts/check-migration-parity.test.mjs",
     "preview": "vite preview",
-    "test:db": "supabase db query --local --file supabase/migrations/20260815165214_provision_kims_nails_booking_operations.sql && supabase test db --local --agent no supabase/tests/booking_core.sql supabase/tests/kims_booking_lifecycle.sql supabase/tests/kims_booking_provisioning.sql",
+    "test:db": "supabase db query --local --file supabase/migrations/20260815165214_provision_kims_nails_booking_operations.sql && supabase test db --local --agent no supabase/tests/booking_core.sql supabase/tests/business_onboarding.sql supabase/tests/kims_booking_lifecycle.sql supabase/tests/kims_booking_provisioning.sql",
     "test:race": "bash scripts/test-booking-race.sh"
   },
   "dependencies": {

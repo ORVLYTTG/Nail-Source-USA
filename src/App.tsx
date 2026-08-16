@@ -8,11 +8,12 @@ import { ProfileTab } from './tabs/ProfileTab';
 import { AdminControlCenter } from './tabs/AdminTab';
 import { DetailViews } from './tabs/DetailViews';
 import { BookingFlow } from './components/BookingFlow';
+import { BusinessOnboarding } from './components/BusinessOnboarding';
 import { Booking, PortfolioItem } from './db/types';
 
 const MainLayout: React.FC = () => {
   const { user } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState<'HOME' | 'EXPLORE' | 'BOOKINGS' | 'PROFILE' | 'ADMIN'>('HOME');
+  const [activeTab, setActiveTab] = useState<'HOME' | 'EXPLORE' | 'BOOKINGS' | 'PROFILE' | 'BUSINESS' | 'ADMIN'>('HOME');
 
   // Detail View selectors
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
@@ -110,6 +111,7 @@ const MainLayout: React.FC = () => {
               )}
               {activeTab === 'BOOKINGS' && <BookingsTab />}
               {activeTab === 'PROFILE' && <ProfileTab />}
+              {activeTab === 'BUSINESS' && <BusinessOnboarding />}
               {activeTab === 'ADMIN' && <AdminControlCenter />}
             </>
           )}
@@ -156,6 +158,15 @@ const MainLayout: React.FC = () => {
             >
               <span>⚙️</span>
               <span className="text-[10px] font-semibold">Admin</span>
+            </button>
+          )}
+          {(user.roles.includes('SALON_OWNER') || user.roles.includes('INDEPENDENT_NAIL_TECH')) && (
+            <button
+              onClick={() => { setActiveTab('BUSINESS'); setSelectedProfileId(null); setSelectedSalonId(null); setSelectedSupplierId(null); }}
+              className={`flex flex-col items-center gap-1.5 transition ${activeTab === 'BUSINESS' ? 'text-rose-500' : 'text-zinc-500 hover:text-zinc-300'}`}
+            >
+              <span>🏪</span>
+              <span className="text-[10px] font-semibold">Business</span>
             </button>
           )}
         </div>
