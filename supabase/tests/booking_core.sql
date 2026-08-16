@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = booking_api, extensions, public;
 
-select plan(18);
+select plan(19);
 
 insert into booking_api.businesses (slug, name, timezone)
 values ('booking-core-test', 'Booking Core Test', 'UTC')
@@ -19,8 +19,15 @@ insert into booking_api.staff_members (business_id, display_name)
 values (:'business_id', 'Test Staff')
 returning id as staff_id \gset
 
+insert into booking_api.staff_members (business_id, display_name)
+values (:'business_id', 'Second Test Staff')
+returning id as second_staff_id \gset
+
 insert into booking_api.staff_location_assignments (business_id, staff_id, location_id)
 values (:'business_id', :'staff_id', :'location_id');
+
+insert into booking_api.staff_location_assignments (business_id, staff_id, location_id)
+values (:'business_id', :'second_staff_id', :'location_id');
 
 insert into booking_api.services (business_id, external_ref, name, duration_minutes, price_cents)
 values (:'business_id', 'test-service', 'Test Service', 60, 5000)
@@ -45,6 +52,9 @@ select is(
 
 insert into booking_api.staff_services (business_id, staff_id, service_id, location_id)
 values (:'business_id', :'staff_id', :'service_id', :'location_id');
+
+insert into booking_api.staff_services (business_id, staff_id, service_id, location_id)
+values (:'business_id', :'second_staff_id', :'service_id', :'location_id');
 
 insert into booking_api.integration_accounts (
   name, client_id, client_secret_hash, business_id
@@ -71,6 +81,15 @@ insert into booking_api.staff_schedules (
   '09:00', '18:00', daterange(current_date, current_date + 30, '[)')
 );
 
+insert into booking_api.staff_schedules (
+  business_id, staff_id, location_id, weekday, starts_at, ends_at,
+  effective_dates
+) values (
+  :'business_id', :'second_staff_id', :'location_id',
+  extract(dow from :'start_at'::timestamptz at time zone 'UTC')::smallint,
+  '09:00', '18:00', daterange(current_date, current_date + 30, '[)')
+);
+
 select is(
   booking_api.service_duration_minutes(:'business_id', :'location_id', :'staff_id', :'service_id'),
   60,
@@ -83,6 +102,10 @@ select booking_api.create_hold(
 ) as hold_one \gset
 
 select ok((:'hold_one'::jsonb ->> 'ok')::boolean, 'hold is created');
+select ok((booking_api.create_hold(
+  :'account_id', :'business_id', :'location_id', :'second_staff_id', :'service_id',
+  :'start_at', 'hold-second-resource', 'corr-second-resource', 300
+) ->> 'ok')::boolean, 'same time can be held independently on another staff resource');
 select is(
   booking_api.create_hold(
     :'account_id', :'business_id', :'location_id', :'staff_id', :'service_id',

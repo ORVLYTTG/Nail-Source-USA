@@ -59,3 +59,12 @@ The `kims-nails-bff` production account is required by the provisioning guard
 to have `services:read` and not `services:write`. This migration does not grant
 or add any capability. It creates no customer, booking, hold, staff, schedule,
 hours, availability, or promotional records.
+
+## Booking-readiness boundary
+
+The later booking-operations migration grants the Kim integration account only
+the generic booking-flow capabilities. It deliberately creates no staff member,
+staff mapping, assignment, service eligibility, location hours, or staff
+schedule. Those operating facts remain **NEEDS OWNER CONFIRMATION** and must be
+captured through verified onboarding. Until then, Kim's has no bookable resource
+and the authoritative availability layer fails closed.
